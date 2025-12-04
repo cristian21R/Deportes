@@ -28,7 +28,7 @@
 
                 <div class="mb-3">
                     <label for="fk_id_pais" class="form-label fw-bold">País</label>
-                    <select name="fk_id_pais" class="form-select">
+                    <select name="fk_id_pais" class="form-control">
 
                         @foreach($paises as $pais)
                         <option value="{{ $pais->id }}"
@@ -41,7 +41,7 @@
 
                 <div class="mb-3">
                     <label for="fk_id_disciplina" class="form-label fw-bold">Disciplina</label>
-                    <select name="fk_id_disciplina" class="form-select">
+                    <select name="fk_id_disciplina" class="form-control">
 
                         @foreach($disciplinas as $disciplina)
                         <option value="{{ $disciplina->id }}"

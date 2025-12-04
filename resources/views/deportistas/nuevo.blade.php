@@ -48,8 +48,8 @@
                     <label for="fecha_nacimiento" class="form-label fw-bold">Fecha de Nacimiento</label>
                     <input
                         type="date"
-                        name="fecha_nacimiento"
-                        id="fecha_nacimiento"
+                        name="nacimiento_deportista"
+                        id="nacimiento_deportista"
                         class="form-control">
                 </div>
 
@@ -58,8 +58,8 @@
                         <label for="estatura" class="form-label fw-bold">Estatura (cm)</label>
                         <input
                             type="number"
-                            name="estatura"
-                            id="estatura"
+                            name="estatura_deportista"
+                            id="estatura_deportista"
                             class="form-control"
                             placeholder="Ej: 175">
                     </div>
@@ -68,8 +68,8 @@
                         <label for="peso" class="form-label fw-bold">Peso (kg)</label>
                         <input
                             type="number"
-                            name="peso"
-                            id="peso"
+                            name="peso_deportista"
+                            id="peso_deportista"
                             class="form-control"
                             placeholder="Ej: 65">
                     </div>
@@ -111,20 +111,20 @@
             fk_id_disciplina: {
                 required: true,
             },
-            fecha_nacimiento: {
+            nacimiento_deportista: {
                 required: true,
                 date: true,
                 min: "1950-01-01",
                 max: "2013-12-31"
             },
-            estatura: {
+            estatura_deportista: {
                 required: true,
                 digits: true,
                 min: 140,
                 max: 220,
 
             },
-            peso: {
+            peso_deportista: {
                 required: true,
                 digits: true,
                 min: 40,
@@ -148,20 +148,20 @@
             fk_id_disciplina: {
                 required: "Campo requerido",
             },
-            fecha_nacimiento: {
+            nacimiento_deportista: {
                 required: "Campo requerido",
                 date: "Fecha inválida",
                 min: "Fecha demasiado antigua",
                 max: "Edad mínima 12 años"
             },
-            estatura: {
+            estatura_deportista: {
                 required: "Campo requerido",
                 digits: "Ingrese un número válido",
                 min: "La estatura no puede ser menor a 140 cm",
                 max: "La estatura no puede superar los 220 cm"
 
             },
-            peso: {
+            peso_deportista: {
                 required: "Campo requerido",
                 digits: "Ingrese un número válido",
                 min: "El peso no puede ser menor a 40 kg",

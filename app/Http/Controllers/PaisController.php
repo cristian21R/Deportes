@@ -6,6 +6,8 @@ use Illuminate\Http\Request;
 
 use App\Models\Pais;
 
+use Illuminate\Validation\Rule;
+
 class PaisController extends Controller
 {
     /**
@@ -33,17 +35,41 @@ class PaisController extends Controller
     public function store(Request $request)
     {
         //
-
+        /*
         $request->validate([
             'nombre_pais' => 'required|unique:paises,nombre_pais',
         ], [
             'nombre_pais.unique' => 'Este país ya existe.',
         ]);
 
-        $datos = [
-            'nombre_pais' => $request->nombre_pais,
-        ];
-        Pais::create($datos);
+*/
+        $request->validate([
+            'nombre_pais' => [
+                'required',
+                Rule::unique('paises')->where(function ($query) use ($request) {
+
+                    $nombrePais = trim(
+                        preg_replace('/\s+/', ' ', strtolower($request->nombre_pais))
+                    );
+
+                    return $query->whereRaw(
+                        'LOWER(REPLACE(nombre_pais, "  ", " ")) = ?',
+                        [$nombrePais]
+                    );
+                }),
+            ],
+        ], [
+            'nombre_pais.unique' => 'Este país ya existe.',
+        ]);
+
+        $nombrePais = trim(
+            preg_replace('/\s+/', ' ', strtolower($request->nombre_pais))
+        );
+
+        Pais::create([
+            'nombre_pais' => $nombrePais,
+        ]);
+
         return redirect()->route('pais.index')->with('success', 'Pais registrado con exito');
     }
 
@@ -78,14 +104,35 @@ class PaisController extends Controller
         $pais = Pais::findOrFail($id);
 
         /*esta funcion me permite valdiar que se unico*/
+
         $request->validate([
-            'nombre_pais' => 'required|unique:paises,nombre_pais,' . $id,
+            'nombre_pais' => [
+                'required',
+                Rule::unique('paises')->ignore($pais->id)->where(function ($query) use ($request) {
+
+                    $nombrePais = trim(
+                        preg_replace('/\s+/', ' ', strtolower($request->nombre_pais))
+                    );
+
+                    return $query->whereRaw(
+                        'LOWER(REPLACE(nombre_pais, "  ", " ")) = ?',
+                        [$nombrePais]
+                    );
+                }),
+            ],
         ], [
             'nombre_pais.unique' => 'Este país ya existe.',
         ]);
 
+        $nombrePais = trim(
+            preg_replace('/\s+/', ' ', strtolower($request->nombre_pais))
+        );
 
-        $pais->update($request->all());
+        // Actualizar con nombre correcto
+        $pais->update([
+            'nombre_pais' => $nombrePais,
+        ]);
+
         return redirect()->route('pais.index')->with('success', 'Pais actualizado correctamente');
     }
 

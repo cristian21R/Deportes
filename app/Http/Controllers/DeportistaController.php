@@ -38,18 +38,24 @@ class DeportistaController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $nombreDeportista = trim(
+            preg_replace('/\s+/', ' ', strtolower($request->nombre_deportista))
+        );
 
-        /*esta funcion me sirve para validar unicidad en todos sus campos del deportista*/
         $request->validate([
             'nombre_deportista' => [
                 'required',
-                Rule::unique('deportistas')->where(function ($query) use ($request) {
-                    return $query->where('fk_id_pais', $request->fk_id_pais)
+                Rule::unique('deportistas')->where(function ($query) use ($request, $nombreDeportista) {
+
+                    return $query->whereRaw(
+                        'LOWER(REPLACE(nombre_deportista, "  ", " ")) = ?',
+                        [$nombreDeportista]
+                    )
+                        ->where('fk_id_pais', $request->fk_id_pais)
                         ->where('fk_id_disciplina', $request->fk_id_disciplina)
-                        ->where('nacimiento_deportista', $request->fecha_nacimiento)
-                        ->where('estatura_deportista', $request->estatura)
-                        ->where('peso_deportista', $request->peso);
+                        ->where('nacimiento_deportista', $request->nacimiento_deportista)
+                        ->where('estatura_deportista', $request->estatura_deportista)
+                        ->where('peso_deportista', $request->peso_deportista);
                 }),
             ],
         ], [
@@ -57,17 +63,19 @@ class DeportistaController extends Controller
         ]);
 
 
-        $data = [
-            'nombre_deportista' => $request->nombre_deportista,
+        Deportista::create([
+            'nombre_deportista' => $nombreDeportista,
             'fk_id_pais' => $request->fk_id_pais,
             'fk_id_disciplina' => $request->fk_id_disciplina,
-            'nacimiento_deportista' => $request->fecha_nacimiento,
-            'estatura_deportista' => $request->estatura,
-            'peso_deportista' => $request->peso,
-        ];
-        Deportista::create($data);
-        return redirect()->route('deportista.index')->with('success', 'Deportista registrado correctamente');
+            'nacimiento_deportista' => $request->nacimiento_deportista,
+            'estatura_deportista' => $request->estatura_deportista,
+            'peso_deportista' => $request->peso_deportista,
+        ]);
+
+        return redirect()->route('deportista.index')
+            ->with('success', 'Deportista registrado correctamente');
     }
+
 
     /**
      * Display the specified resource.
@@ -101,33 +109,36 @@ class DeportistaController extends Controller
         $request->validate([
             'nombre_deportista' => [
                 'required',
-                Rule::unique('deportistas')->ignore($deportista->id)->where(function ($query) use ($request) {
-                    return $query->where('fk_id_pais', $request->fk_id_pais)
-                        ->where('fk_id_disciplina', $request->fk_id_disciplina)
-                        ->where('nacimiento_deportista', $request->fecha_nacimiento)
-                        ->where('estatura_deportista', $request->estatura)
-                        ->where('peso_deportista', $request->peso);
-                }),
+                Rule::unique('deportistas')
+                    ->ignore($deportista->id)
+                    ->where(function ($query) use ($request) {
+                        $nombreDeportista = trim(preg_replace('/\s+/', ' ', strtolower($request->nombre_deportista)));
+                        return $query->whereRaw(
+                            'LOWER(REPLACE(nombre_deportista, "  ", " ")) = ?',
+                            [$nombreDeportista]
+                        )
+                            ->where('fk_id_pais', $request->fk_id_pais)
+                            ->where('fk_id_disciplina', $request->fk_id_disciplina)
+                            ->where('nacimiento_deportista', $request->nacimiento_deportista)
+                            ->where('estatura_deportista', $request->estatura_deportista)
+                            ->where('peso_deportista', $request->peso_deportista);
+                    }),
             ],
         ], [
             'nombre_deportista.unique' => 'Este deportista ya existe con los mismos datos.',
         ]);
 
-
-        /*
- $deportista->update([
-        'nombre_deportista' => $request->nombre_deportista,
-        'fk_id_pais'        => $request->fk_id_pais,
-        'fk_id_disciplina'  => $request->fk_id_disciplina,
-        'nacimiento_deportista' => $request->fecha_nacimiento,
-        'estatura_deportista'   => $request->estatura,
-        'peso_deportista'       => $request->peso,
-    ]);*/
-
+        $nombreDeportista = trim(preg_replace('/\s+/', ' ', strtolower($request->nombre_deportista)));
+        $deportista->update([
+            'nombre_deportista' => $nombreDeportista,
+            'fk_id_pais' => $request->fk_id_pais,
+            'fk_id_disciplina' => $request->fk_id_disciplina,
+            'nacimiento_deportista' => $request->nacimiento_deportista,
+            'estatura_deportista' => $request->estatura_deportista,
+            'peso_deportista' => $request->peso_deportista,
+        ]);
 
 
-
-        $deportista->update($request->all());
         return redirect()->route('deportista.index')->with('success', 'Deportista actualizado correctamente');
     }
 

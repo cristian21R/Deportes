@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Disciplina;
 use App\Models\Deportista;
+use Illuminate\Validation\Rule;
+
 
 class DisciplinaController extends Controller
 {
@@ -33,19 +35,36 @@ class DisciplinaController extends Controller
     public function store(Request $request)
     {
         //
-
-
         $request->validate([
-            'nombre_disciplina' => 'required|unique:disciplinas,nombre_disciplina',
+            'nombre_disciplina' => [
+                'required',
+                Rule::unique('disciplinas')->where(function ($query) use ($request) {
+
+                    // Normalizar antes de validar
+                    $nombreDisciplina = trim(
+                        preg_replace('/\s+/', ' ', strtolower($request->nombre_disciplina))
+                    );
+
+                    return $query->whereRaw(
+                        'LOWER(REPLACE(nombre_disciplina, "  ", " ")) = ?',
+                        [$nombreDisciplina]
+                    );
+                }),
+            ],
         ], [
             'nombre_disciplina.unique' => 'Esta disciplina ya existe.',
         ]);
 
-        $data = [
-            'nombre_disciplina' => $request->nombre_disciplina,
-        ];
 
-        Disciplina::create($data);
+        $nombreDisciplina = trim(
+            preg_replace('/\s+/', ' ', strtolower($request->nombre_disciplina))
+        );
+
+        Disciplina::create([
+            'nombre_disciplina' => $nombreDisciplina,
+        ]);
+
+
         return redirect()->route('disciplina.index')->with('success', 'Disciplina registrada correctamente');
     }
 
@@ -75,16 +94,34 @@ class DisciplinaController extends Controller
         //
         $disciplina = Disciplina::findOrFail($id);
 
-
         $request->validate([
-            'nombre_disciplina' => 'required|unique:disciplinas,nombre_disciplina,' . $id,
+            'nombre_disciplina' => [
+                'required',
+                Rule::unique('disciplinas')->ignore($disciplina->id)->where(function ($query) use ($request) {
+
+                    $nombreDisciplina = trim(
+                        preg_replace('/\s+/', ' ', strtolower($request->nombre_disciplina))
+                    );
+
+                    return $query->whereRaw(
+                        'LOWER(REPLACE(nombre_disciplina, "  ", " ")) = ?',
+                        [$nombreDisciplina]
+                    );
+                }),
+            ],
         ], [
             'nombre_disciplina.unique' => 'Esta disciplina ya existe.',
         ]);
 
+        $nombreDisciplina = trim(
+            preg_replace('/\s+/', ' ', strtolower($request->nombre_disciplina))
+        );
+
+        $disciplina->update([
+            'nombre_disciplina' => $nombreDisciplina,
+        ]);
 
 
-        $disciplina->update($request->all());
         return redirect()->route('disciplina.index')->with('success', 'Disciplina actualizada correctamente');
     }
 
